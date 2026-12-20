@@ -2,6 +2,16 @@
 
 An interactive decision-support showcase for a fictional motorsport scenario. Should a driver stop for fresher tyres during a neutralization, or preserve track position and stop later?
 
+**Try the decision:** at a 3.75 s pit loss, increase the assumed fresh-tyre gain from 1.25 to 2 s/lap. Cedar's pit branch moves from P3 to P1 while the stay branch remains P3.
+
+| Interactive sensitivity | Outcome |
+| --- | --- |
+| 3.75 s loss, 1.25 s/lap gain | P3 / P3; pit crosses 1.700 s earlier |
+| 3.75 s loss, 2 s/lap gain | Stay P3 / pit P1 |
+| 1.75 s loss, 1.25 s/lap gain | Withheld due to tied restart crossings |
+
+The dashboard explores 627 paired five-lap settings and eight complete pit plans across eight equally weighted scenarios (64 projected plan runs). All inputs are independently constructed synthetic assumptions.
+
 ## Setup and demo
 
 Use Python 3.12 or later. Python 3.13 is the local verification target. Create a fresh environment in this folder:
@@ -15,6 +25,8 @@ python -m streamlit run src/pit_or_push/demo.py --server.address 127.0.0.1 --bro
 ```
 
 Open the local URL printed by Streamlit. Dependency installation requires package-index access. The tests and application require no race data, API, account, or network data download.
+
+For a Streamlit Community Cloud deployment, select this public repository, branch `main`, entry point `src/pit_or_push/demo.py`, and Python 3.13. The root `requirements.txt` installs the local package using the runtime pins in `pyproject.toml`. No secrets or external data files are required.
 
 ## Two interactive views
 
@@ -32,7 +44,6 @@ Juniper Circuit is fictional. Aster, Birch, Cedar, Dune, Ember and Flint are fic
 - The longer view assumes medium and soft free-pace gains of 0.6 and 1.1 s/lap, respectively. It uses a fictional two-dry-compound obligation, distinct replacement sets, stop opportunities at restart or lap 6, and an optional lap 11 stop. Green-stop loss is 13.5 s. Restart loss is either 3.75 or 13.5 s, crossed with soft degradation of 0, 35, 70 or 105 ms per completed tyre lap. Each of the eight settings has weight 12.5%. All rivals share identical exogenous pace and tyre obligations across branches.
 
 These settings were specified as illustrative design inputs. Comparisons are conditional model outputs. No empirical calibration, real-world tyre benefit, live prediction, historical action validation or strategy optimality claim is made. Wet running, new neutralizations, penalties, interacting lapped cars, multi-car passing conflicts and detailed pit-lane interactions are outside the supported scenario.
-
 
 ## Verified synthetic example
 
