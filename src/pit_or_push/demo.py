@@ -599,7 +599,7 @@ def show_circuit():
                  "itemStyle": {"color": PIT_COLOR}, "silent": True},
             ],
         },
-        key="juniper_circuit_outline", height=85,
+        key="juniper_circuit_outline", width=200, height=95,
         alt="Fictional Juniper Circuit outline. Illustration only, not used for race calculations.",
     )
 
@@ -608,11 +608,8 @@ def main():
     st.set_page_config(page_title="Pit or Push", layout="wide", page_icon="🏁")
     with st.container(horizontal=True, horizontal_alignment="center"):
         with st.container(width=1360, gap="small"):
-            header, mascot, circuit = st.columns([3.5, 1.5, 1], vertical_alignment="center")
-            with header:
-                st.title(":primary[Pit] or Push")
-                st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
-            with mascot:
+            with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                st.title(":primary[Pit] or Push", width="content")
                 # Streamlit may run a newer checkout than its installed package.
                 car_path = Path(__file__).resolve().parent / "assets" / "race-car.png"
                 try:
@@ -622,11 +619,11 @@ def main():
                 if car_image is not None:
                     st.image(
                         car_image,
-                        width=230,
+                        width=120,
                         alt="Original fictional red-and-black race car with a checkered rear-wing accent.",
                     )
-            with circuit:
                 show_circuit()
+            st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
             st.info("All drivers, crossings, tyre assumptions and outcomes are fictional. "
                     "The conditional shares are scenario weights, with no empirical calibration.")
             views = {"Five-lap strategy": show_five_lap_strategy, "Full-race strategy": show_full_race_strategy}
