@@ -46,6 +46,8 @@ def test_presets_replay_and_withholding_share_the_same_results():
     replay = next(chart.spec for chart in app.echarts_chart if chart.key.startswith("replay_"))
     assert replay["timeline"]["data"] == ["Restart", "Lap 1", "Lap 2", "Lap 3", "Lap 4", "Lap 5"]
     assert replay["timeline"]["autoPlay"] is False
+    assert all(series["symbol"].startswith("path://") for series in replay["series"])
+    assert [series["itemStyle"]["color"] for series in replay["series"]] == ["#C12837", "#30343B"]
     assert replay["options"][-1]["series"][0]["data"] == [["P1", "Pit now"]]
     assert replay["options"][-1]["series"][1]["data"] == [["P3", "Stay out"]]
     app.button(key="preset_Expensive stop").click().run()

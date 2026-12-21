@@ -1,14 +1,15 @@
 [theme]
 base = "light"
-primaryColor = "#B74E41"
+primaryColor = "#C12837"
 backgroundColor = "#FFF8ED"
 secondaryBackgroundColor = "#F2E9DD"
-textColor = "#282B30"
-borderColor = "#D8C8B4"
-linkColor = "#A13F34"
+textColor = "#202329"
+borderColor = "#D0C0AC"
+linkColor = "#A91F2F"
+redColor = "#C12837"
 baseRadius = "0.8rem"
 buttonRadius = "0.65rem"
 metricValueFontSize = "1.8rem"
 paddingTop = "1rem"
 paddingBottom = "2rem"
-chartCategoricalColors = ["#B74E41", "#356C78", "#D6A54C", "#777780", "#E9D9C6"]
+chartCategoricalColors = ["#C12837", "#30343B", "#D6A54C", "#898B92", "#E9D9C6"]

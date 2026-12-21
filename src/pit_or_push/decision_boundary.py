@@ -12,10 +12,10 @@ LABEL = (
     "not a historical forecast or validation result."
 )
 OUTCOMES = {
-    "Pit finishes ahead": "#B74E41",
+    "Pit finishes ahead": "#C12837",
     "Equal scenario rank": "#E9D9C6",
-    "Stay finishes ahead": "#356C78",
-    "Withheld": "#777780",
+    "Stay finishes ahead": "#30343B",
+    "Withheld": "#898B92",
 }
 
 

@@ -1,6 +1,7 @@
 """Interactive synthetic motorsport strategy scenarios."""
 
 from dataclasses import replace
+from importlib.resources import files
 from textwrap import fill
 
 import pandas as pd
@@ -22,6 +23,8 @@ PRESETS = {
     "Expensive stop": (10.0, 1.25),
 }
 TYRE_COLORS = {"hard": "#DDD1C2", "medium": "#D6A54C", "soft": PIT_COLOR}
+# An original stylized top-down car silhouette for native chart markers.
+CAR_MARKER = "path://M0 3 L4 3 L4 7 L9 7 L9 2 L15 2 L15 7 L24 7 L24 4 L30 4 L30 8 L38 8 L42 10 L38 12 L30 12 L30 16 L24 16 L24 13 L15 13 L15 18 L9 18 L9 13 L4 13 L4 17 L0 17 Z"
 
 
 @st.cache_data(show_spinner=False)
@@ -215,7 +218,8 @@ def show_lap_replay(pair, selection):
             "yAxis": {"type": "category", "data": ["Stay out", "Pit now"]},
             "tooltip": {"trigger": "item", "confine": True, "renderMode": "richText"},
             "series": [
-                {"type": "scatter", "name": label, "symbolSize": 23, "itemStyle": {"color": color}, "data": []}
+                {"type": "scatter", "name": label, "symbol": CAR_MARKER, "symbolSize": [38, 18],
+                 "itemStyle": {"color": color}, "data": []}
                 for label, color in (("Pit now", PIT_COLOR), ("Stay out", STAY_COLOR))
             ],
             "options": frames,
@@ -604,10 +608,16 @@ def main():
     st.set_page_config(page_title="Pit or Push", layout="wide", page_icon="🏁")
     with st.container(horizontal=True, horizontal_alignment="center"):
         with st.container(width=1360, gap="small"):
-            header, circuit = st.columns([4, 1], vertical_alignment="center")
+            header, mascot, circuit = st.columns([3.5, 1.5, 1], vertical_alignment="center")
             with header:
-                st.title("Pit or Push")
+                st.title(":primary[Pit] or Push")
                 st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
+            with mascot:
+                st.image(
+                    files("pit_or_push").joinpath("assets/race-car.png").read_bytes(),
+                    width=230,
+                    alt="Original fictional red-and-black race car with a checkered rear-wing accent.",
+                )
             with circuit:
                 show_circuit()
             st.info("All drivers, crossings, tyre assumptions and outcomes are fictional. "
