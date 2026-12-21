@@ -12,30 +12,36 @@ An interactive decision-support showcase for a fictional motorsport scenario. Sh
 | 3.75 s loss, 2 s/lap gain | Stay P3 / pit P1 |
 | 1.75 s loss, 1.25 s/lap gain | Withheld due to tied restart crossings |
 
-The dashboard explores 627 paired five-lap settings and eight complete pit plans across eight equally weighted scenarios (64 projected plan runs). All inputs are independently constructed synthetic assumptions.
+The dashboard explores 627 paired five-lap settings (510 supported, 117 withheld) and eight complete pit plans across eight equally weighted scenarios (64 projected plan runs). All inputs are independently constructed synthetic assumptions.
 
 ## Dashboard preview
 
-The screenshots show the initial public dashboard. The interactive demo now includes the refreshed red-and-charcoal pit-wall theme, fictional race-car illustration, scenario presets, lap replay and tyre timelines; updated captures are pending visual confirmation.
+Explore the cream-and-red pit wall, fictional race-car and circuit illustrations, scenario presets, lap replay and tyre timelines in the live demo.
 
 **Five-lap decision boundary.** Compare paired strategy outcomes as assumed pit loss and fresh-tyre pace change. Gray cells indicate withheld scenarios.
 
-![Five-lap decision boundary, interactive scenario sliders, equal P3 ranks, and pit crossing 1.700 seconds earlier](assets/five-lap-decision-boundary.jpg)
+![Five-lap decision boundary with selectable cells, three presets, and scenario assumptions](assets/five-lap-decision-boundary.jpg)
+
+**Paired outputs and lap replay.** Both branches finish P3 in the default setting, while the pit branch crosses 1.700 seconds earlier. Step through each modeled green lap to see how the ranks evolve.
+
+![Default paired ranks and crossing-time difference, with playable lap-by-lap position replay](assets/five-lap-replay.jpg)
 
 **Full-race strategy lab.** Compare fixed stop schedules under the same eight weighted settings. Mean ranks and downside describe the fictional six-car group.
 
 ![Full-race comparison showing early soft against staying to lap six for medium, with scenario rank and downside metrics](assets/full-race-comparison.jpg)
 
 <details>
-<summary>Finish distributions, complete-plan comparison and paired sensitivities</summary>
+<summary>Tyre timelines, finish distributions, complete-plan comparison and paired sensitivities</summary>
 
-![Finish-rank distribution, conditional winner shares and eight complete fixed plans](assets/finish-rank-distribution.jpg)
+![Side-by-side tyre schedules and weighted group-rank distributions over eight settings](assets/finish-rank-distribution.jpg)
+
+![Conditional winner shares for the six fictional drivers and eight complete fixed plans](assets/complete-plan-comparison.jpg)
 
 ![Eight paired scenario results showing model sensitivity to restart loss and assumed tyre degradation](assets/paired-sensitivity.jpg)
 
 </details>
 
-Screenshots supplied by the project owner from the working public synthetic demo. All displayed values are conditional simulated outcomes.
+Screenshots supplied by the project owner from the refreshed public synthetic demo on December 20, 2026. All displayed values are conditional simulated outcomes.
 
 ## Setup and demo
 
@@ -74,9 +80,9 @@ These settings were specified as illustrative design inputs. Comparisons are con
 
 The declared default loss and gain produce P3 in both five-lap branches, with the pit branch crossing 1.700 s sooner. Raising the gain to 2 s/lap at the same loss gives pit P1 and stay P3; a 1.75 s loss at 1.25 s/lap is withheld because the initial crossings tie. The eight complete plans each projected across all eight settings (64 simulations). The best fixed expected ranks in this fictional grid are 3.25 for pit and 5.25 for stay; these depend on the assumed inputs.
 
-Verified on macOS with a fresh Python 3.13.7 environment: installation and dependency consistency check succeeded, all eight tests passed with private-project file access and network connections denied by the verification harness, and a separate localhost Streamlit runtime reproduced both views, control updates and withheld-result clearing. The owner manually verified all public-demo browser checklist items: default and changed chart selections, slider and marker updates, unsupported-state clearing, full-race plan comparisons and feasibility toggle, tooltip readability near chart edges, and the six fictional drivers and eight equal-weight settings. All reported checks passed. The owner also confirmed the initial hosted demo works and supplied the dashboard screenshots above. The later pit-wall refresh passed nine automated tests and local runtime checks for preset changes, replay data, tyre timelines, artwork delivery and withholding. A non-editable package installation also confirmed the original fictional race-car illustration is included. Rendered playback and the refreshed red-and-charcoal theme remain pending browser confirmation.
+Verified on macOS with Python 3.13.7: fresh installation and dependency consistency checks succeeded, and the initial eight tests passed with private-project file access and network connections denied. The current ten tests cover the deterministic engine, interactive controls, replay data, tyre schedules, unsupported-state clearing and optional header artwork. Local runtime checks reproduced both strategy views and confirmed that an older installed package does not prevent the illustration from loading beside the running script.
 
-A reported hosted image-loading crash was reproduced locally by running the updated app with the previously installed package. The app now loads the optional illustration beside the running script and continues if the file is missing. All ten tests pass, and local runtime checks reproduced both strategy views and withheld-result clearing with the older package. Hosted browser confirmation of this fix is pending.
+The owner confirmed the hosted browser checks on December 20, 2026, including chart selection and hover, presets, lap playback, changing full-race plans and clearing outputs when feasibility is disabled. The refreshed screenshots confirm the red title, smaller car and larger circuit in the requested order, readable tables and charts, and matching default results. The hosted screenshots show a blue/gold plot palette while the current source specifies red/charcoal. The cause of that palette difference has not been verified. Full accessibility testing was outside these checks.
 
 ## Scope and attribution
 
