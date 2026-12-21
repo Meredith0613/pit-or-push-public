@@ -609,7 +609,7 @@ def main():
     with st.container(horizontal=True, horizontal_alignment="center"):
         with st.container(width=1360, gap="small"):
             with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-                st.title(":primary[Pit] or Push", width="content")
+                st.title(":primary[Pit or Push]", width="content")
                 # Streamlit may run a newer checkout than its installed package.
                 car_path = Path(__file__).resolve().parent / "assets" / "race-car.png"
                 try:
