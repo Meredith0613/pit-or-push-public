@@ -14,6 +14,27 @@ An interactive decision-support showcase for a fictional motorsport scenario. Sh
 
 The dashboard explores 627 paired five-lap settings and eight complete pit plans across eight equally weighted scenarios (64 projected plan runs). All inputs are independently constructed synthetic assumptions.
 
+## Dashboard preview
+
+**Five-lap decision boundary.** Compare paired strategy outcomes as assumed pit loss and fresh-tyre pace change. Gray cells indicate withheld scenarios.
+
+![Five-lap decision boundary, interactive scenario sliders, equal P3 ranks, and pit crossing 1.700 seconds earlier](assets/five-lap-decision-boundary.jpg)
+
+**Full-race strategy lab.** Compare fixed stop schedules under the same eight weighted settings. Mean ranks and downside describe the fictional six-car group.
+
+![Full-race comparison showing early soft against staying to lap six for medium, with scenario rank and downside metrics](assets/full-race-comparison.jpg)
+
+<details>
+<summary>Finish distributions, complete-plan comparison and paired sensitivities</summary>
+
+![Finish-rank distribution, conditional winner shares and eight complete fixed plans](assets/finish-rank-distribution.jpg)
+
+![Eight paired scenario results showing model sensitivity to restart loss and assumed tyre degradation](assets/paired-sensitivity.jpg)
+
+</details>
+
+Screenshots supplied by the project owner from the working public synthetic demo. All displayed values are conditional simulated outcomes.
+
 ## Setup and demo
 
 Use Python 3.12 or later. Python 3.13 is the local verification target. Create a fresh environment in this folder:
@@ -51,7 +72,7 @@ These settings were specified as illustrative design inputs. Comparisons are con
 
 The declared default loss and gain produce P3 in both five-lap branches, with the pit branch crossing 1.700 s sooner. Raising the gain to 2 s/lap at the same loss gives pit P1 and stay P3; a 1.75 s loss at 1.25 s/lap is withheld because the initial crossings tie. The eight complete plans each projected across all eight settings (64 simulations). The best fixed expected ranks in this fictional grid are 3.25 for pit and 5.25 for stay; these depend on the assumed inputs.
 
-Verified on macOS with a fresh Python 3.13.7 environment: installation and dependency consistency check succeeded, all eight tests passed with private-project file access and network connections denied by the verification harness, and a separate localhost Streamlit runtime reproduced both views, control updates and withheld-result clearing. The owner manually verified all public-demo browser checklist items: default and changed chart selections, slider and marker updates, unsupported-state clearing, full-race plan comparisons and feasibility toggle, tooltip readability near chart edges, and the six fictional drivers and eight equal-weight settings. All reported checks passed.
+Verified on macOS with a fresh Python 3.13.7 environment: installation and dependency consistency check succeeded, all eight tests passed with private-project file access and network connections denied by the verification harness, and a separate localhost Streamlit runtime reproduced both views, control updates and withheld-result clearing. The owner manually verified all public-demo browser checklist items: default and changed chart selections, slider and marker updates, unsupported-state clearing, full-race plan comparisons and feasibility toggle, tooltip readability near chart edges, and the six fictional drivers and eight equal-weight settings. All reported checks passed. The owner also confirmed the hosted demo works and supplied the dashboard screenshots above.
 
 ## Scope and attribution
 
