@@ -34,7 +34,8 @@ DARK_CHART = {
     "animationDurationUpdate": 250,
 }
 DARK_AXIS = {
-    "axisLabel": {"color": ICE, "hideOverlap": True},
+    # Streamlit's theme otherwise adds a light 2px outline around tick text.
+    "axisLabel": {"color": ICE, "hideOverlap": True, "textBorderWidth": 0},
     "nameTextStyle": {"color": ICE},
     "axisLine": {"lineStyle": {"color": GUNMETAL}},
     "axisTick": {"lineStyle": {"color": GUNMETAL}},
@@ -178,9 +179,9 @@ def show_boundary(rows, selection, *, draw_marker=True):
             "dataset": {"source": data},
             "grid": {"left": 54, "right": 16, "top": 16, "bottom": 76},
             "xAxis": {**DARK_AXIS, "type": "category", "name": "Net pit loss (s)", "nameLocation": "middle", "nameGap": 27,
-                      "data": list(dict.fromkeys(data["loss"])), "axisLabel": {"color": ICE, "interval": 7, "hideOverlap": True}},
+                      "data": list(dict.fromkeys(data["loss"])), "axisLabel": {**DARK_AXIS["axisLabel"], "interval": 7}},
             "yAxis": {**DARK_AXIS, "type": "category", "name": "Gain (s/lap)", "nameLocation": "middle", "nameGap": 35,
-                      "data": list(dict.fromkeys(data["gain"])), "axisLabel": {"color": ICE, "interval": 1, "hideOverlap": True}},
+                      "data": list(dict.fromkeys(data["gain"])), "axisLabel": {**DARK_AXIS["axisLabel"], "interval": 1}},
             "tooltip": {
                 "trigger": "item", "renderMode": "richText", "confine": True,
                 "formatter": "Pit loss {@loss} s\nFresh gain {@gain} s/lap\n{@detail}",
@@ -203,6 +204,23 @@ def show_boundary(rows, selection, *, draw_marker=True):
         height=330, key=boundary_key(selection), on_select="rerun" if selection is not None else "ignore",
         alt="Select a pit-loss and fresh-tyre-gain cell for the fifth-green-lap group comparison. Sliders provide the same selection.",
     )
+
+
+def show_boundary_legend():
+    labels = (
+        ("Pit finishes ahead", "Pit ahead"), ("Stay finishes ahead", "Stay ahead"),
+        ("Equal scenario rank", "Equal rank"), ("Withheld", "Withheld"),
+    )
+    # Explicit color tiles use the same hex values as the chart and wrap on narrow screens.
+    items = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:0.3rem;white-space:nowrap">'
+        f'<span aria-hidden="true" style="width:0.8rem;height:0.8rem;display:inline-block;'
+        f'background-color:{OUTCOME_COLORS[outcome]};border:1px solid {CARBON};border-radius:2px"></span>'
+        f'{label}</span>'
+        for outcome, label in labels
+    )
+    st.html(f'<div aria-label="Decision boundary legend" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.8rem;'
+            f'font-size:0.85rem;align-items:center">{items}</div>')
 
 
 def show_boundary_explanation(rows, current, pair):
@@ -333,7 +351,7 @@ def show_five_lap_strategy():
     with chart:
         st.subheader("Decision boundary")
         st.caption("Select a cell or use the sliders. Drag the zoom range to enlarge narrow cells; the circle marks the current setting.")
-        st.markdown(":blue[■] Pit ahead · :orange[■] Stay ahead · Ice blue □ Equal rank · :gray[■] Withheld")
+        show_boundary_legend()
         show_boundary(rows, (pit_loss, gain) if feasible else None, draw_marker=selected is not None)
     with results:
         if not feasible:
@@ -398,7 +416,7 @@ def show_rank_distributions(pit, stay):
             "tooltip": {"trigger": "axis", "valueFormatter": "percent", "confine": True, "renderMode": "richText"},
             "xAxis": {**DARK_AXIS, "type": "category"},
             "yAxis": {**DARK_AXIS, "type": "value", "min": 0, "max": 1,
-                      "axisLabel": {"formatter": "percent", "color": ICE, "hideOverlap": True}},
+                      "axisLabel": {**DARK_AXIS["axisLabel"], "formatter": "percent"}},
             "series": [
                 {"type": "bar", "name": name, "encode": {"x": "Group rank", "y": name},
                  "itemStyle": {"color": color}, "barMaxWidth": 54}

@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -44,6 +45,15 @@ def test_five_lap_interactions_and_withholding():
     assert spec["dataZoom"][0]["filterMode"] == "none"
     assert spec["backgroundColor"] == "#171B22"
     assert [piece["color"] for piece in spec["visualMap"]["pieces"]] == ["#437BA6", "#D9E4EB", "#D5A13C", "#777D87"]
+    assert spec["xAxis"]["axisLabel"]["textBorderWidth"] == spec["yAxis"]["axisLabel"]["textBorderWidth"] == 0
+    swatches = re.findall(r'background-color:(#[0-9A-F]{6});[^"]*"></span>([^<]+)</span>', app.html[0].value)
+    cell_colors = {piece["label"]: piece["color"] for piece in spec["visualMap"]["pieces"]}
+    assert swatches == [
+        (cell_colors["Pit finishes ahead"], "Pit ahead"),
+        (cell_colors["Stay finishes ahead"], "Stay ahead"),
+        (cell_colors["Equal scenario rank"], "Equal rank"),
+        (cell_colors["Withheld"], "Withheld"),
+    ]
     elements = list(app)
     assert elements.index(app.metric[0]) < elements.index(app.slider[0])
     select_cell(app, 3.75, 2.0)
@@ -68,6 +78,7 @@ def test_presets_replay_and_withholding_share_the_same_results():
     assert [item.value for item in app.slider] == [1.0, 1.25]
     assert [item.value for item in app.metric] == ["P1", "P3", "-4.500 s"]
     replay = next(chart.spec for chart in app.echarts_chart if chart.key.startswith("replay_"))
+    assert replay["xAxis"]["axisLabel"]["textBorderWidth"] == replay["yAxis"]["axisLabel"]["textBorderWidth"] == 0
     assert replay["timeline"]["data"] == ["Restart", "Lap 1", "Lap 2", "Lap 3", "Lap 4", "Lap 5"]
     assert replay["timeline"]["autoPlay"] is False
     assert all(series["symbol"].startswith("path://") for series in replay["series"])
@@ -100,6 +111,7 @@ def test_complete_strategy_switch_and_disable():
     assert paired["Pit rank"].tolist() == [1, 2, 1, 4, 3, 6, 3, 6]
     assert paired["Stay rank"].tolist() == [6] * 8
     rank_chart = next(chart.spec for chart in app.echarts_chart if chart.key == "full_race_rank_chart")
+    assert rank_chart["xAxis"]["axisLabel"]["textBorderWidth"] == rank_chart["yAxis"]["axisLabel"]["textBorderWidth"] == 0
     assert [series["itemStyle"]["color"] for series in rank_chart["series"]] == ["#437BA6", "#D5A13C"]
     timeline = next(chart.spec for chart in app.echarts_chart if chart.key.startswith("tyre_timeline_"))
     assert timeline["series"][0]["data"][0]["name"] == "Hard"
