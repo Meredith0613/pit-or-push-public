@@ -1,7 +1,7 @@
 """Interactive synthetic motorsport strategy scenarios."""
 
 from dataclasses import replace
-from importlib.resources import files
+from pathlib import Path
 from textwrap import fill
 
 import pandas as pd
@@ -613,11 +613,18 @@ def main():
                 st.title(":primary[Pit] or Push")
                 st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
             with mascot:
-                st.image(
-                    files("pit_or_push").joinpath("assets/race-car.png").read_bytes(),
-                    width=230,
-                    alt="Original fictional red-and-black race car with a checkered rear-wing accent.",
-                )
+                # Streamlit may run a newer checkout than its installed package.
+                car_path = Path(__file__).resolve().parent / "assets" / "race-car.png"
+                try:
+                    car_image = car_path.read_bytes()
+                except OSError:
+                    car_image = None
+                if car_image is not None:
+                    st.image(
+                        car_image,
+                        width=230,
+                        alt="Original fictional red-and-black race car with a checkered rear-wing accent.",
+                    )
             with circuit:
                 show_circuit()
             st.info("All drivers, crossings, tyre assumptions and outcomes are fictional. "

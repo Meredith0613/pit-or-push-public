@@ -6,6 +6,23 @@ from streamlit.testing.v1 import AppTest
 DEMO = Path(__file__).resolve().parents[1] / "src" / "pit_or_push" / "demo.py"
 
 
+def test_optional_car_image_resolves_from_app_directory(tmp_path):
+    script = tmp_path / "demo.py"
+    script.write_bytes(DEMO.read_bytes())
+    app = AppTest.from_file(str(script)).run(timeout=20)
+    assert not app.exception
+    assert not app.get("image")
+    assert [item.value for item in app.metric] == ["P3", "P3", "-1.700 s"]
+
+    assets = tmp_path / "assets"
+    assets.mkdir()
+    (assets / "race-car.png").write_bytes((DEMO.parent / "assets" / "race-car.png").read_bytes())
+    app.run(timeout=20)
+    assert not app.exception
+    assert len(app.get("image")) == 1
+    assert [item.value for item in app.metric] == ["P3", "P3", "-1.700 s"]
+
+
 def select_cell(app, loss, gain):
     chart = next(chart for chart in app.echarts_chart if chart.key.startswith("decision_boundary_"))
     data = chart.datasets[chart.spec["dataset"]["source"]["name"]]
