@@ -2,6 +2,8 @@
 
 An interactive decision-support showcase for a fictional motorsport scenario. Should a driver stop for fresher tyres during a neutralization, or preserve track position and stop later?
 
+[**Open the Streamlit demo**](https://pit-or-push-public.streamlit.app/) · [Source code](https://github.com/Meredith0613/pit-or-push-public)
+
 **Try the decision:** at a 3.75 s pit loss, increase the assumed fresh-tyre gain from 1.25 to 2 s/lap. Cedar's pit branch moves from P3 to P1 while the stay branch remains P3.
 
 | Interactive sensitivity | Outcome |
