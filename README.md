@@ -16,7 +16,7 @@ The dashboard explores 627 paired five-lap settings (510 supported, 117 withheld
 
 ## Dashboard preview
 
-Explore the cream-and-red pit wall, fictional race-car and circuit illustrations, scenario presets, lap replay and tyre timelines in the live demo.
+Explore the fictional race-car and circuit illustrations, scenario presets, lap replay and tyre timelines. The captures below document the published cream-and-red interface at the pre-polish revision `a16c7db`. The local design refresh retains those functions, moves the selected strategy outcomes above the controls, and uses ivory editorial panels and dark analytical charts. Replacement captures are pending browser verification of the local version.
 
 **Five-lap decision boundary.** Compare paired strategy outcomes as assumed pit loss and fresh-tyre pace change. Gray cells indicate withheld scenarios.
 
@@ -61,8 +61,8 @@ For a Streamlit Community Cloud deployment, select this public repository, branc
 
 ## Two interactive views
 
-- **Five-lap strategy:** choose a cheap, borderline or expensive pit-stop preset, click a decision-boundary cell, or adjust the sliders. Play or step through the modeled lap-by-lap position replay. Compare ranks and crossing time after five green laps. Negative pit-minus-stay differences favor the pit branch on the corresponding metric. A tie in rank may still differ in elapsed time.
-- **Full-race strategy:** compare two fixed pit schedules through the remaining 16 green laps with aligned tyre-stint timelines. Eight candidate plans are tested across eight equally weighted settings. Compare expected group rank, downside, finish-order shares, and coverage. Disable feasibility to withhold the comparison.
+- **Five-lap strategy:** choose a cheap, borderline or expensive pit-stop preset, click a decision-boundary cell, or adjust the sliders. Narrow the chart's zoom range to enlarge cells. Play or step through the modeled lap-by-lap position replay. Compare ranks and crossing time after five green laps. Negative pit-minus-stay differences favor the pit branch on the corresponding metric. A tie in rank may still differ in elapsed time.
+- **Full-race strategy:** compare two selected fixed pit schedules through the remaining 16 green laps with aligned tyre-stint timelines. Eight candidate plans are tested across eight equally weighted settings. Compare expected group rank, downside, finish-order shares, and coverage. Best fixed plans across the tested grid are identified separately from the selected pair. Expand the detailed evidence to inspect every plan and joint setting. Disable feasibility to withhold the comparison.
 
 Both views reuse a deterministic, integer-millisecond crossing-time engine. A driver must catch a car and leave sufficient headway before passing; the model allows one pass involving the selected driver per lap and limited adjacent follower responses in the longer horizon. Unsupported traffic or infeasible schedules produce withheld results. Scenario weights retain unsupported mass and exact aggregate comparisons are withheld when coverage is incomplete.
 
@@ -82,7 +82,9 @@ The declared default loss and gain produce P3 in both five-lap branches, with th
 
 Verified on macOS with Python 3.13.7: fresh installation and dependency consistency checks succeeded, and the initial eight tests passed with private-project file access and network connections denied. The current ten tests cover the deterministic engine, interactive controls, replay data, tyre schedules, unsupported-state clearing and optional header artwork. Local runtime checks reproduced both strategy views and confirmed that an older installed package does not prevent the illustration from loading beside the running script.
 
-The owner confirmed the hosted browser checks on December 20, 2026, including chart selection and hover, presets, lap playback, changing full-race plans and clearing outputs when feasibility is disabled. The refreshed screenshots confirm the red title, smaller car and larger circuit in the requested order, readable tables and charts, and matching default results. The hosted screenshots show a blue/gold plot palette while the current source specifies red/charcoal. The cause of that palette difference has not been verified. Full accessibility testing was outside these checks.
+The owner confirmed the hosted browser checks on December 20, 2026, including chart selection and hover, presets, lap playback, changing full-race plans and clearing outputs when feasibility is disabled. The pre-polish screenshots confirm the red title, smaller car and larger circuit in the requested order, readable tables and charts, and matching default results. Those captures show a blue/gold plot palette although the source at that revision specified red/charcoal. The cause of that palette difference was not verified. Full accessibility testing was outside these checks.
+
+The subsequent local UI polish uses a shared presentation palette in the running app script (steel blue for pit, amber for stay, ice blue for equal rank, gunmetal for withheld). The script also loaded the intended palette and header illustration in a local check against the older installed package. The complete 627-row sweep and 64-run finish report matched the pre-change JSON hashes exactly. All ten regression tests passed, dependency consistency passed, and the localhost Streamlit agent API reproduced both defaults, three presets, unsupported/disabled states and the changed full-race plan. Chart selection payloads and replay data passed the headless tests. The desktop browser connection timed out, so actual rendered desktop and mobile layout, touch/zoom, chart click delivery and playback after the polish remain pending. The pre-polish screenshots are retained as the visual baseline.
 
 ## Scope and attribution
 
