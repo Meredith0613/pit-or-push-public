@@ -16,6 +16,8 @@ The dashboard explores 627 paired five-lap settings and eight complete pit plans
 
 ## Dashboard preview
 
+The screenshots show the initial public dashboard. The interactive demo now includes the refreshed pit-wall theme, scenario presets, lap replay and tyre timelines; updated captures are pending visual confirmation.
+
 **Five-lap decision boundary.** Compare paired strategy outcomes as assumed pit loss and fresh-tyre pace change. Gray cells indicate withheld scenarios.
 
 ![Five-lap decision boundary, interactive scenario sliders, equal P3 ranks, and pit crossing 1.700 seconds earlier](assets/five-lap-decision-boundary.jpg)
@@ -53,8 +55,8 @@ For a Streamlit Community Cloud deployment, select this public repository, branc
 
 ## Two interactive views
 
-- **Five-lap strategy:** click a decision-boundary cell or adjust the sliders. Compare ranks and crossing time after five green laps. Negative pit-minus-stay differences favor the pit branch on the corresponding metric. A tie in rank may still differ in elapsed time.
-- **Full-race strategy:** compare two fixed pit schedules through the remaining 16 green laps. Eight candidate plans are tested across eight equally weighted settings. Compare expected group rank, downside, finish-order shares, and coverage. Disable feasibility to withhold the comparison.
+- **Five-lap strategy:** choose a cheap, borderline or expensive pit-stop preset, click a decision-boundary cell, or adjust the sliders. Play or step through the modeled lap-by-lap position replay. Compare ranks and crossing time after five green laps. Negative pit-minus-stay differences favor the pit branch on the corresponding metric. A tie in rank may still differ in elapsed time.
+- **Full-race strategy:** compare two fixed pit schedules through the remaining 16 green laps with aligned tyre-stint timelines. Eight candidate plans are tested across eight equally weighted settings. Compare expected group rank, downside, finish-order shares, and coverage. Disable feasibility to withhold the comparison.
 
 Both views reuse a deterministic, integer-millisecond crossing-time engine. A driver must catch a car and leave sufficient headway before passing; the model allows one pass involving the selected driver per lap and limited adjacent follower responses in the longer horizon. Unsupported traffic or infeasible schedules produce withheld results. Scenario weights retain unsupported mass and exact aggregate comparisons are withheld when coverage is incomplete.
 
@@ -72,7 +74,7 @@ These settings were specified as illustrative design inputs. Comparisons are con
 
 The declared default loss and gain produce P3 in both five-lap branches, with the pit branch crossing 1.700 s sooner. Raising the gain to 2 s/lap at the same loss gives pit P1 and stay P3; a 1.75 s loss at 1.25 s/lap is withheld because the initial crossings tie. The eight complete plans each projected across all eight settings (64 simulations). The best fixed expected ranks in this fictional grid are 3.25 for pit and 5.25 for stay; these depend on the assumed inputs.
 
-Verified on macOS with a fresh Python 3.13.7 environment: installation and dependency consistency check succeeded, all eight tests passed with private-project file access and network connections denied by the verification harness, and a separate localhost Streamlit runtime reproduced both views, control updates and withheld-result clearing. The owner manually verified all public-demo browser checklist items: default and changed chart selections, slider and marker updates, unsupported-state clearing, full-race plan comparisons and feasibility toggle, tooltip readability near chart edges, and the six fictional drivers and eight equal-weight settings. All reported checks passed. The owner also confirmed the hosted demo works and supplied the dashboard screenshots above.
+Verified on macOS with a fresh Python 3.13.7 environment: installation and dependency consistency check succeeded, all eight tests passed with private-project file access and network connections denied by the verification harness, and a separate localhost Streamlit runtime reproduced both views, control updates and withheld-result clearing. The owner manually verified all public-demo browser checklist items: default and changed chart selections, slider and marker updates, unsupported-state clearing, full-race plan comparisons and feasibility toggle, tooltip readability near chart edges, and the six fictional drivers and eight equal-weight settings. All reported checks passed. The owner also confirmed the initial hosted demo works and supplied the dashboard screenshots above. The later pit-wall refresh passed nine automated tests and local runtime checks for preset changes, replay data, tyre timelines and withholding; rendered playback and the refreshed theme remain pending browser confirmation.
 
 ## Scope and attribution
 

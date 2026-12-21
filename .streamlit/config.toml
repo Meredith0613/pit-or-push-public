@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#B74E41"
+backgroundColor = "#FFF8ED"
+secondaryBackgroundColor = "#F2E9DD"
+textColor = "#282B30"
+borderColor = "#D8C8B4"
+linkColor = "#A13F34"
+baseRadius = "0.8rem"
+buttonRadius = "0.65rem"
+metricValueFontSize = "1.8rem"
+paddingTop = "1rem"
+paddingBottom = "2rem"
+chartCategoricalColors = ["#B74E41", "#356C78", "#D6A54C", "#777780", "#E9D9C6"]

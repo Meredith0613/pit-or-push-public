@@ -14,6 +14,16 @@ from pit_or_push.full_race import FINISH_LAPS, STAY_STOP_LAP
 from pit_or_push.green_laps import DEFAULT_GAIN_MS, DRIVERS, PIT_LOSS_MS, SUBJECT, synthetic_five_laps, compare_branches
 
 
+PIT_COLOR = OUTCOMES["Pit finishes ahead"]
+STAY_COLOR = OUTCOMES["Stay finishes ahead"]
+PRESETS = {
+    "Cheap stop": (1.0, 1.25),
+    "Borderline": (3.75, 1.25),
+    "Expensive stop": (10.0, 1.25),
+}
+TYRE_COLORS = {"hard": "#DDD1C2", "medium": "#D6A54C", "soft": PIT_COLOR}
+
+
 @st.cache_data(show_spinner=False)
 def demo_inputs():
     rows, assumptions, pit_tyres = sweep(assume_pit_feasible=True)
@@ -21,11 +31,22 @@ def demo_inputs():
     return rows, assumptions, stay_tyres, pit_tyres
 
 
+def apply_preset(loss, gain):
+    st.session_state["five_lap_pit_loss"] = loss
+    st.session_state["five_lap_gain"] = gain
+    # A preset takes priority over selection state left by a previously displayed chart.
+    st.session_state["_preset_applied"] = True
+
+
 def show_assumptions(assumptions, stay_tyres, pit_tyres):
     st.subheader("Scenario assumptions")
     feasible = st.checkbox(
         "Assume a permitted, executable pit stop", value=True, key="five_lap_feasible", persist_state="session",
     )
+    with st.container(horizontal=True, gap="xsmall"):
+        for label, (loss, gain) in PRESETS.items():
+            st.button(label, key=f"preset_{label}", on_click=apply_preset, args=(loss, gain),
+                      disabled=not feasible, help=f"{loss:g} s loss · {gain:g} s/lap gain")
     pit_loss = st.slider(
         "Net pit loss (s)", min(PIT_LOSSES_MS) / 1000, max(PIT_LOSSES_MS) / 1000,
         step=PIT_LOSSES_MS.step / 1000, format="%.2f", disabled=not feasible,
@@ -73,6 +94,8 @@ def apply_boundary_selection(rows):
     """Read the previous chart widget before rendering either scenario slider."""
     st.session_state.setdefault("five_lap_pit_loss", PIT_LOSS_MS / 1000)
     st.session_state.setdefault("five_lap_gain", DEFAULT_GAIN_MS / 1000)
+    if st.session_state.pop("_preset_applied", False):
+        return
     if not st.session_state.get("five_lap_feasible", True):
         return
     current = (st.session_state["five_lap_pit_loss"], st.session_state["five_lap_gain"])
@@ -141,12 +164,12 @@ def show_boundary(rows, selection, *, draw_marker=True):
             },
             "series": series,
         },
-        height=390, key=boundary_key(selection), on_select="rerun" if selection is not None else "ignore",
+        height=330, key=boundary_key(selection), on_select="rerun" if selection is not None else "ignore",
         alt="Select a pit-loss and fresh-tyre-gain cell for the fifth-green-lap group comparison. Sliders provide the same selection.",
     )
 
 
-def show_boundary_explanation(rows, current):
+def show_boundary_explanation(rows, current, pair):
     reference = next(row for row in rows if row["pit_loss_s"] == PIT_LOSS_MS / 1000 and row["fresh_tyre_gain_s_per_lap"] == DEFAULT_GAIN_MS / 1000)
     pit_loss, gain = current["pit_loss_s"], current["fresh_tyre_gain_s_per_lap"]
     changes = []
@@ -156,15 +179,53 @@ def show_boundary_explanation(rows, current):
         changes.append(f"fresh gain {reference['fresh_tyre_gain_s_per_lap']:g} → {gain:g} s/lap changes free pace after warm-up")
     if changes:
         combined = " Both assumptions changed together." if len(changes) == 2 else ""
-        st.caption(
+        st.write(
             f"Compared with the default setting, {'; '.join(changes)}.{combined} "
             f"Pit group rank P{reference['pit_rank_lap_5']} → P{current['pit_rank_lap_5']}; "
             f"pit − stay elapsed {reference['pit_minus_stay_elapsed_s']:+.3f} → {current['pit_minus_stay_elapsed_s']:+.3f} s. "
-            "The stay trajectory is fixed and passes require catching and clearance."
         )
+    st.caption(
+        f"Cedar rejoins at P{pair['pit']['laps'][0]['subject_group_rank']} when pitting and "
+        f"reaches P{current['pit_rank_lap_5']} after five green laps. "
+        "The stay trajectory is fixed; each modeled pass requires catching and clearance."
+    )
 
 
-def show_pair(pair):
+def show_lap_replay(pair, selection):
+    """Animate the six crossings already computed by the shared five-lap engine."""
+    laps = pair["stay"]["laps"]
+    frames = [
+        {"series": [
+            {"data": [[f"P{pair[action]['laps'][index]['subject_group_rank']}", label]]}
+            for action, label in (("pit", "Pit now"), ("stay", "Stay out"))
+        ]}
+        for index in range(len(laps))
+    ]
+    st.subheader("Lap-by-lap replay")
+    st.caption("Press play or select a lap to compare Cedar's group positions at each modeled scoring line.")
+    st.echarts_chart(
+        {
+            "timeline": {
+                "axisType": "category", "autoPlay": False, "loop": False, "playInterval": 900,
+                "bottom": 4, "left": 16, "right": 16,
+                "data": ["Restart" if index == 0 else f"Lap {index}" for index in range(len(laps))],
+            },
+            "grid": {"top": 10, "left": 85, "right": 35, "bottom": 76},
+            "xAxis": {"type": "category", "data": [f"P{rank}" for rank in range(1, len(DRIVERS) + 1)]},
+            "yAxis": {"type": "category", "data": ["Stay out", "Pit now"]},
+            "tooltip": {"trigger": "item", "confine": True, "renderMode": "richText"},
+            "series": [
+                {"type": "scatter", "name": label, "symbolSize": 23, "itemStyle": {"color": color}, "data": []}
+                for label, color in (("Pit now", PIT_COLOR), ("Stay out", STAY_COLOR))
+            ],
+            "options": frames,
+        },
+        height=220, key=f"replay_{boundary_key(selection)}",
+        alt="Play or step through Cedar's simulated pit and stay positions from restart through lap five. The rank table below contains the same values.",
+    )
+
+
+def show_pair(pair, selection, rows, current):
     stay, pit = pair["stay"], pair["pit"]
     stay_rank, stay_time = lap_five_result(stay)
     pit_rank, pit_time = lap_five_result(pit)
@@ -189,20 +250,26 @@ def show_pair(pair):
         st.metric("Pit − stay elapsed time", f"{elapsed_delta:+.3f} s", border=True)
         st.caption("At the fifth green-lap crossing · negative means pit crosses sooner")
 
+    with st.container(border=True):
+        st.markdown("**What changed the decision?**")
+        show_boundary_explanation(rows, current, pair)
+
+    show_lap_replay(pair, selection)
+
     with st.expander("Lap-by-lap ranks and passes"):
-        rows = []
+        lap_rows = []
         for stay_lap, pit_lap in zip(stay["laps"], pit["laps"], strict=True):
             lap = pit_lap["green_laps_completed"]
             stay_pass = (stay_lap["subject_pass_check"] or {}).get("passed_car")
             pit_pass = (pit_lap["subject_pass_check"] or {}).get("passed_car")
-            rows.append({
+            lap_rows.append({
                 "Lap": str(lap) if lap else "Restart",
                 "Stay rank": f"P{stay_lap['subject_group_rank']}",
                 "Stay passed": DRIVERS[stay_pass] if stay_pass else "—",
                 "Pit rank": f"P{pit_lap['subject_group_rank']}",
                 "Pit passed": DRIVERS[pit_pass] if pit_pass else "—",
             })
-        st.dataframe(rows, hide_index=True, alt="Stay and pit ranks and passes at each modeled green lap.")
+        st.dataframe(lap_rows, hide_index=True, alt="Stay and pit ranks and passes at each modeled green lap.")
 
 
 def show_five_lap_strategy():
@@ -211,7 +278,7 @@ def show_five_lap_strategy():
     rows, assumptions, stay_tyres, pit_tyres = demo_inputs()
     apply_boundary_selection(rows)
 
-    chart, controls = st.columns([2.2, 1], gap="large")
+    chart, controls = st.columns([2.1, 1], gap="medium")
     with controls:
         with st.container(border=True):
             feasible, pit_loss, gain = show_assumptions(assumptions, stay_tyres, pit_tyres)
@@ -236,8 +303,7 @@ def show_five_lap_strategy():
         except ValueError as exc:
             st.warning(f"Comparison withheld. {exc}.")
         else:
-            show_pair(pair)
-            show_boundary_explanation(rows, selected)
+            show_pair(pair, (pit_loss, gain), rows, selected)
 
 
 
@@ -283,7 +349,11 @@ def show_rank_distributions(pit, stay):
             "tooltip": {"trigger": "axis", "valueFormatter": "percent"},
             "xAxis": {"type": "category"},
             "yAxis": {"type": "value", "min": 0, "max": 1, "axisLabel": {"formatter": "percent"}},
-            "series": [{"type": "bar"}, {"type": "bar"}],
+            "series": [
+                {"type": "bar", "name": name, "encode": {"x": "Group rank", "y": name},
+                 "itemStyle": {"color": color}}
+                for name, color in (("Pit now", PIT_COLOR), ("Stay out", STAY_COLOR))
+            ],
         },
         height=320,
         key="full_race_rank_chart",
@@ -291,6 +361,53 @@ def show_rank_distributions(pit, stay):
             f"Cedar's selected finish-rank distributions average {pit_driver['expected_group_rank']:.1f} "
             f"for pit and {stay_driver['expected_group_rank']:.1f} for stay across the equal-weight settings."
         ),
+    )
+
+
+def plan_stints(plan, starting_set):
+    """Translate stop boundaries into completed green laps on each compound."""
+    stints = []
+    fitted, previous = starting_set, 0
+    for stop in plan["stop_schedule"]:
+        lap = stop["green_lap"]
+        if lap > previous:
+            stints.append((fitted.split("-")[0], lap - previous))
+        fitted, previous = stop["tyre_set"], lap
+    stints.append((fitted.split("-")[0], FINISH_LAPS - previous))
+    return stints
+
+
+def show_tyre_timeline(pit, stay, starting_set):
+    st.subheader("Tyre timelines")
+    st.caption("A stop at lap zero fits tyres before the first green lap; later stops fit tyres after that lap.")
+    stints = [plan_stints(plan, starting_set) for plan in (stay, pit)]
+    series = []
+    for index in range(max(map(len, stints))):
+        data = []
+        for strategy in stints:
+            if index >= len(strategy):
+                data.append(0)
+                continue
+            compound, length = strategy[index]
+            data.append({
+                "name": compound.capitalize(), "value": length,
+                "itemStyle": {"color": TYRE_COLORS[compound]},
+                "label": {"show": True, "position": "inside", "formatter": compound.capitalize(),
+                          "color": "#FFFFFF" if compound == "soft" else "#282B30"},
+            })
+        series.append({"name": f"Stint {index + 1}", "type": "bar", "stack": "tyres",
+                       "barMaxWidth": 32, "data": data})
+    st.echarts_chart(
+        {
+            "grid": {"top": 10, "left": 84, "right": 30, "bottom": 48},
+            "tooltip": {"trigger": "item", "renderMode": "richText", "confine": True},
+            "xAxis": {"type": "value", "min": 0, "max": FINISH_LAPS, "interval": 4,
+                      "name": "Green lap", "nameLocation": "middle", "nameGap": 26},
+            "yAxis": {"type": "category", "data": ["Stay out", "Pit now"]},
+            "series": series,
+        },
+        key=f"tyre_timeline_{pit['id']}_{stay['id']}", height=155,
+        alt=f"Tyre stint lengths through lap {FINISH_LAPS}. Pit: {plan_schedule(pit)}. Stay: {plan_schedule(stay)}.",
     )
 
 
@@ -397,6 +514,7 @@ def show_full_race_strategy():
         show_selected_plan(pit, "Pit", complete)
     with stay_col:
         show_selected_plan(stay, "Stay", complete)
+    show_tyre_timeline(pit, stay, report["assumptions"]["starting_set"])
     if not complete:
         st.warning("Selected rank distributions withheld because a setting is unsupported. Mean-rank and winner-share bounds appear below.")
     else:
@@ -458,15 +576,45 @@ def show_full_race_strategy():
 
 
 
+def show_circuit():
+    # Independently drawn, fictional outline for the header. No geometry enters the simulation.
+    outline = [[1, 1], [2, 2.1], [5, 2.5], [7, 1.5], [9, 2.7],
+               [10, 2.0], [8.7, 0.5], [6.0, 0.3], [5, 1.0], [3.1, 0.5], [1, 1]]
+    st.echarts_chart(
+        {
+            "grid": {"top": 8, "bottom": 8, "left": 8, "right": 8},
+            "xAxis": {"type": "value", "min": 0, "max": 11, "show": False},
+            "yAxis": {"type": "value", "min": 0, "max": 3.3, "show": False},
+            "tooltip": {"show": False},
+            "series": [
+                {"type": "line", "data": outline, "smooth": 0.3, "symbol": "none", "silent": True,
+                 "lineStyle": {"width": 8, "color": "#282B30"}},
+                {"type": "line", "data": outline, "smooth": 0.3, "symbol": "none", "silent": True,
+                 "lineStyle": {"width": 3, "color": "#F8F1E4"}},
+                {"type": "scatter", "data": [outline[0]], "symbol": "rect", "symbolSize": 8,
+                 "itemStyle": {"color": PIT_COLOR}, "silent": True},
+            ],
+        },
+        key="juniper_circuit_outline", height=85,
+        alt="Fictional Juniper Circuit outline. Illustration only, not used for race calculations.",
+    )
+
+
 def main():
-    st.set_page_config(page_title="Pit or Push", layout="wide")
-    st.title("Pit or Push")
-    st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
-    st.info("All drivers, crossings, tyre assumptions and outcomes are fictional. "
-            "The conditional shares are scenario weights, with no empirical calibration.")
-    views = {"Five-lap strategy": show_five_lap_strategy, "Full-race strategy": show_full_race_strategy}
-    view = st.segmented_control("Workspace", list(views), default="Five-lap strategy", required=True, key="workspace")
-    views[view]()
+    st.set_page_config(page_title="Pit or Push", layout="wide", page_icon="🏁")
+    with st.container(horizontal=True, horizontal_alignment="center"):
+        with st.container(width=1360, gap="small"):
+            header, circuit = st.columns([4, 1], vertical_alignment="center")
+            with header:
+                st.title("Pit or Push")
+                st.caption("Synthetic motorsport strategy decision support · Juniper Circuit")
+            with circuit:
+                show_circuit()
+            st.info("All drivers, crossings, tyre assumptions and outcomes are fictional. "
+                    "The conditional shares are scenario weights, with no empirical calibration.")
+            views = {"Five-lap strategy": show_five_lap_strategy, "Full-race strategy": show_full_race_strategy}
+            view = st.segmented_control("Workspace", list(views), default="Five-lap strategy", required=True, key="workspace")
+            views[view]()
 
 
 if __name__ == "__main__":
